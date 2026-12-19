@@ -1434,7 +1434,8 @@ class Qwen2_5_VLModel(Qwen2_5_VLPreTrainedModel):
                     raise RuntimeError(
                         f"Visual-token mask lost alignment with hidden states: mask={(None if current_visual_mask is None else current_visual_mask.shape)}, hidden={hidden_states.shape}."
                     )
-                is_visual_token_mask = current_visual_mask[0]
+                # Match the January EARF runs. Visual tokens with equal time and height IDs bypass pruning.
+                is_visual_token_mask = (time_ids_full != height_ids_full)
                 current_visual_indices = is_visual_token_mask.nonzero(as_tuple=True)[0]
                 if current_visual_indices.numel() == 0:
                     self.hidden_length = 0

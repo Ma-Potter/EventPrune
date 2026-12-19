@@ -441,6 +441,7 @@ if __name__ == "__main__":
                 text=[text],
                 images=image_inputs,
                 videos=video_inputs,
+                do_resize=False,  # process_vision_info already resized the frames.
                 padding=True,
                 return_tensors="pt",
             )

@@ -52,25 +52,35 @@ ESR-Real/
 
 ## Evaluation
 
-Replace the model and data paths below with your local paths:
+Set the two paths and choose one ESR-Real preset. All three use EARF weights of 0.8, 0.6, and 0.5 at layers 4, 8, and 15.
 
 ```bash
+MODEL=/path/to/Qwen2.5-VL-7B-Instruct
+DATA=/path/to/ESR-Real
+
+# Target retention (%) and EMSF drop fraction
+KEEP=20 DROP=0.30
+# KEEP=50 DROP=0.24
+# KEEP=70 DROP=0.16
+
 CUDA_VISIBLE_DEVICES=0 python esrbench.py \
-  --ckpt_path /path/to/Qwen2.5-VL-7B-Instruct \
-  --task_jsonl /path/to/ESR-Real/test.jsonl \
-  --video_dir /path/to/ESR-Real/videos \
-  --event_voxel_dir /path/to/ESR-Real/event \
-  --result_dir outputs/esr_20 \
-  --run_name esr_20_ECP \
+  --ckpt_path "$MODEL" \
+  --task_jsonl "$DATA/test.jsonl" \
+  --video_dir "$DATA/videos" \
+  --event_voxel_dir "$DATA/event" \
+  --result_dir "outputs/esr_${KEEP}" \
+  --run_name "esr_${KEEP}_ECP" \
   --num_fixed_frames 64 \
   --sampling_mode fixed_frames \
   --sampling_strategy ets \
   --ets_threshold 0.1 \
   --fps 1 \
-  --emsf_drop_fraction 0.3 \
-  --pruning_config_file configs/esr_20.json \
+  --emsf_drop_fraction "$DROP" \
+  --pruning_config_file "configs/esr_${KEEP}.json" \
   --use_earf
 ```
+
+`process_vision_info` resizes the frames and aligns the event data. Keep `do_resize=False` in the processor call to avoid resizing the frames again.
 
 ## Visual analysis
 
